@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "portal_gun",
+	"version": "${version}",
+	"name": "Portal Gun",
+	"description": "This mod adds a portal gun for you to teleport anywhere with!",
+	"authors": [
+		"ItsGlace_"
+	],
+	"contact": {
+	},
+	"license": "MIT",
+	"icon": "assets/portal_gun/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.glace.portalgun.PortalGun"
+		],
+		"client": [
+			"com.glace.portalgun.client.PortalGunClient"
+		]
+	},
+	"mixins": [
+		"portal_gun.mixins.json",
+		{
+			"config": "portal_gun.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
