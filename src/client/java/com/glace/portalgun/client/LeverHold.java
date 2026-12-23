@@ -24,9 +24,12 @@ public class LeverHold {
     public static boolean active = false;
     public static float value = 0;
     private static int lastStep;
+    public static int pendingMode = -1;
+    private static int pendingClearTicks = 0;
 
     public static void start(Player player) {
         active = true;
+        pendingMode = -1;
         int mode = player.getMainHandItem().getOrDefault(ModDataComponents.GUN_DATA, PortalGunData.DEFAULT).mode();
         value = mode * 0.5f;
         lastStep = Math.round(value * 8);
@@ -53,6 +56,14 @@ public class LeverHold {
     }
 
     public static void tick(Minecraft mc) {
+        if(pendingMode >= 0 && mc.player != null && mc.player.getItemInHand(InteractionHand.MAIN_HAND).getOrDefault(ModDataComponents.GUN_DATA, PortalGunData.DEFAULT).mode() == pendingMode) {
+            pendingClearTicks++;
+            if(pendingClearTicks == 1) {
+                pendingMode = -1;
+                pendingClearTicks = 0;
+            }
+
+        }
         if(!active) {
             return;
         }
@@ -64,6 +75,8 @@ public class LeverHold {
 
         if(!mc.options.keyUse.isDown()) {
             ClientPlayNetworking.send(new SetModePayload(mode()));
+            pendingClearTicks = 0;
+            pendingMode = mode();
             active = false;
         }
     }

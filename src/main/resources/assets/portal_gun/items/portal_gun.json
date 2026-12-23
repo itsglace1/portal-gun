@@ -1,6 +1,18 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "portal_gun:item/portal_gun"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "portal_gun:item/portal_gun_base"
+      },
+      {
+        "type": "minecraft:special",
+        "base": "portal_gun:item/portal_gun_base",
+        "model": {
+          "type": "portal_gun:portal_gun"
+        }
+      }
+    ]
   }
 }
