@@ -3,6 +3,8 @@
 	"package": "com.glace.portalgun.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"MinecraftMixin",
+		"MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

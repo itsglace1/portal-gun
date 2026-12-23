@@ -1,5 +1,6 @@
 package com.glace.portalgun.item.custom;
 
+import com.glace.portalgun.item.ModItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +16,10 @@ public class PortalGunItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        return InteractionResult.CONSUME;
+        return InteractionResult.PASS;
+    }
+
+    public static boolean isHolding(Player player) {
+        return player.getMainHandItem().is(ModItems.PORTAL_GUN);
     }
 }

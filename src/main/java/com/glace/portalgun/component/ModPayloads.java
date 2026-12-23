@@ -1,4 +1,0 @@
-package com.glace.portalgun.component;
-
-public class ModPayloads {
-}

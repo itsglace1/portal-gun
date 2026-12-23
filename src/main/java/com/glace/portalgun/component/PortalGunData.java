@@ -33,4 +33,8 @@ public record PortalGunData(int mode, List<SavedLocation> locations, int selecte
 
     public static final PortalGunData DEFAULT = new PortalGunData(1, Collections.nCopies(8, SavedLocation.EMPTY), 0, Level.OVERWORLD, BlockPos.ZERO);
 
+
+    public PortalGunData withMode(int mode) {
+        return new PortalGunData(mode, this.locations(), selectedSlot, manualDimension, manualPos);
+    }
 }
