@@ -41,7 +41,7 @@ public class PortalGunSpecialRenderer implements SpecialModelRenderer<Float> {
         model.core.zRot = (Util.getMillis() % 13000L) / 13000f * Mth.TWO_PI;
         model.core.y = 8.0F + 0.15F * Mth.sin(Util.getMillis() / 4000f * Mth.TWO_PI);
         submitNodeCollector.submitModelPart(model.lever, poseStack, RenderTypes.entityCutout(TEXTURE), lightCoords, overlayCoords, null);
-        submitNodeCollector.submitModelPart(model.core, poseStack, RenderTypes.entityCutout(TEXTURE), lightCoords, overlayCoords, null);
+        submitNodeCollector.submitModelPart(model.core, poseStack, RenderTypes.itemCutout(TEXTURE), 0xF000F0, overlayCoords, null);
         poseStack.popPose();
 
 
