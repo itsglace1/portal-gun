@@ -16,9 +16,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public class ModPayloads {
@@ -52,6 +57,29 @@ public class ModPayloads {
                 return;
             }
             LAST_SHOT.put(player.getUUID(), now);
+            Vec3 eye = player.getEyePosition();
+            Vec3 look = player.getLookAngle();
+            Vec3 end = eye.add(look.scale(5));
+            BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            double nearestDist = 5;
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                nearestDist = (hit.getLocation().distanceTo(eye));
+            }
+            PortalEntity nearest = null;
+            for(PortalEntity portal: player.level().getEntitiesOfClass(PortalEntity.class, player.getBoundingBox().inflate(6))) {
+                Optional<Vec3> portalHit = portal.getBoundingBox().clip(eye, end);
+                if(portalHit.isPresent()) {
+                    double portalDistance = portalHit.get().distanceTo(eye);
+                    if(portalDistance < nearestDist) {
+                        nearest = portal;
+                        nearestDist = portalDistance;
+                    }
+                }
+            }
+            if(nearest != null) {
+                nearest.closeEarly();
+                return;
+            }
             PortalPlacement.Placement placement = PortalPlacement.find(player.level(), player);
             if(placement == null) {
                 player.sendOverlayMessage(Component.literal("Not enough room to create a portal!").withColor(TextColor.RED));
@@ -64,6 +92,16 @@ public class ModPayloads {
             portalEntity.setFacing(placement.facing());
             portalEntity.setQuarterTurns(placement.quarterTurns());
             player.level().addFreshEntity(portalEntity);
+
+            PortalEntity linkedPortal = new PortalEntity(ModEntities.PORTAL, player.level());
+            linkedPortal.setPos(placement.center().add(10, 0, 0));
+            linkedPortal.setFacing(placement.facing().getOpposite());
+            linkedPortal.setQuarterTurns(placement.quarterTurns());
+            player.level().addFreshEntity(linkedPortal);
+            portalEntity.link(linkedPortal);
+            linkedPortal.link(portalEntity);
         }));
     }
+
+
 }

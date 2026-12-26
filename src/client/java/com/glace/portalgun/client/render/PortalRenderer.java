@@ -42,7 +42,7 @@ public class PortalRenderer extends EntityRenderer<PortalEntity, PortalRenderSta
         int frame;
         int frames;
         int openTicks = OPEN_FRAMES * TICKS_PER_FRAME;
-        int closeStart = 200 - CLOSE_FRAMES * TICKS_PER_FRAME;
+        int closeStart = entity.getCloseAt() - CLOSE_FRAMES * TICKS_PER_FRAME;
         if(state.ageInTicks < openTicks) {
             frame = (int) (state.ageInTicks / TICKS_PER_FRAME);
             frames = OPEN_FRAMES;

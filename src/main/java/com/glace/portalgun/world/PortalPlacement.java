@@ -58,18 +58,26 @@ public class PortalPlacement {
             if (facing == Direction.UP || facing == Direction.DOWN) {
                 quarterTurns = player.getDirection().get2DDataValue();
             }
+        } else if (look.y > 0.7) {
+            center = end;
+            facing = Direction.DOWN;
+            quarterTurns = player.getDirection().get2DDataValue();
+        } else if (look.y < -0.7) {
+            facing = Direction.UP;
+            center = end;
+            quarterTurns = player.getDirection().get2DDataValue();
         } else {
             center = end.subtract(0, 0.12, 0);
             facing = player.getDirection().getOpposite();
         }
         Direction forward = player.getDirection();
         double maxOffset = 0;
-        if(facing == Direction.UP ||facing == Direction.DOWN) {
+        if (facing == Direction.UP || facing == Direction.DOWN) {
             maxOffset = 1.5;
         }
-        for(double offset = 0; offset <= maxOffset; offset += 0.5) {
+        for (double offset = 0; offset <= maxOffset; offset += 0.5) {
             Vec3 tryCenter = center.add(forward.getStepX() * offset, 0, forward.getStepZ() * offset);
-            if(level.noCollision(box(tryCenter, facing, quarterTurns))) {
+            if (level.noCollision(box(tryCenter, facing, quarterTurns))) {
                 return new Placement(tryCenter, facing, quarterTurns);
             }
         }
