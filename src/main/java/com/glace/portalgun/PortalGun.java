@@ -4,6 +4,7 @@ import com.glace.portalgun.component.ModDataComponents;
 import com.glace.portalgun.entity.ModEntities;
 import com.glace.portalgun.item.ModItems;
 import com.glace.portalgun.network.ModPayloads;
+import com.glace.portalgun.sound.ModSounds;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -22,6 +23,7 @@ public class PortalGun implements ModInitializer {
 	public void onInitialize() {
 		ModDataComponents.init();
 		ModPayloads.init();
+		ModSounds.init();
 		ModEntities.init();
 		ModItems.init();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->

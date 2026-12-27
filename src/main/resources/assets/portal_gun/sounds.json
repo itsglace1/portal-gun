@@ -1,0 +1,21 @@
+{
+  "portal_open": {
+    "sounds": [
+      "portal_gun:portal_open1",
+      "portal_gun:portal_open2"
+    ],
+    "subtitle": "subtitles.portal_gun.portal_open"
+  },
+  "portal_pass": {
+    "sounds": [
+      "portal_gun:portal_pass"
+    ],
+    "subtitle": "subtitles.portal_gun.portal_pass"
+  },
+  "portal_close": {
+    "sounds": [
+      "portal_gun:portal_close"
+    ],
+    "subtitle": "subtitles.portal_gun.portal_close"
+  }
+}

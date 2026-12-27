@@ -41,10 +41,10 @@ public class PortalPlacement {
         return new AABB(center.subtract(halfX, halfY, halfZ), center.add(halfX, halfY, halfZ));
     }
 
-    public static Placement find(Level level, Player player) {
+    public static Placement find(Level level, Player player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Vec3 end = eye.add(look.scale(5));
+        Vec3 end = eye.add(look.scale(range));
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         Vec3 center;
         Direction facing;
@@ -70,18 +70,12 @@ public class PortalPlacement {
             center = end.subtract(0, 0.12, 0);
             facing = player.getDirection().getOpposite();
         }
-        Direction forward = player.getDirection();
-        double maxOffset = 0;
-        if (facing == Direction.UP || facing == Direction.DOWN) {
-            maxOffset = 1.5;
+        Vec3 spot = findRoom(level, player, center, facing, quarterTurns);
+        if (spot == null) {
+            return null;
+        } else {
+            return new Placement(spot, facing, quarterTurns);
         }
-        for (double offset = 0; offset <= maxOffset; offset += 0.5) {
-            Vec3 tryCenter = center.add(forward.getStepX() * offset, 0, forward.getStepZ() * offset);
-            if (level.noCollision(box(tryCenter, facing, quarterTurns))) {
-                return new Placement(tryCenter, facing, quarterTurns);
-            }
-        }
-        return null;
     }
 
     public static void clearPlants(Level level, AABB box) {
@@ -92,5 +86,32 @@ public class PortalPlacement {
                 level.destroyBlock(pos, false);
             }
         }
+    }
+
+    public static Vec3 findRoom(Level level, Player player, Vec3 center, Direction facing, int quarterTurns) {
+        Vec3 side;
+        Vec3 up;
+        if (facing == Direction.UP || facing == Direction.DOWN) {
+            side = new Vec3(1, 0, 0);
+            up = new Vec3(0, 0, 1);
+        } else {
+            Direction right = facing.getClockWise();
+            side = new Vec3(right.getStepX(), 0, right.getStepZ());
+            up = new Vec3(0, 1, 0);
+        }
+        Vec3 best = null;
+        double bestDistance = 999;
+        for (int i = -4; i <= 4; i++) {
+            for (int j = -4; j <= 4; j++) {
+                Vec3 offset = side.scale(i * 0.5).add(up.scale(j * 0.5));
+                Vec3 candidate = center.add(offset);
+                AABB candidateBox = box(candidate, facing, quarterTurns);
+                if (offset.length() < bestDistance && level.noCollision(candidateBox) && !candidateBox.intersects(player.getBoundingBox())) {
+                    best = candidate;
+                    bestDistance = offset.length();
+                }
+            }
+        }
+        return best;
     }
 }

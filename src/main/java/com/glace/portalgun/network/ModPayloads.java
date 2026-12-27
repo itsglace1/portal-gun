@@ -6,6 +6,10 @@ import com.glace.portalgun.component.PortalGunData;
 import com.glace.portalgun.entity.ModEntities;
 import com.glace.portalgun.entity.PortalEntity;
 import com.glace.portalgun.item.ModItems;
+import com.glace.portalgun.modes.CoordinateMode;
+import com.glace.portalgun.modes.LinkMode;
+import com.glace.portalgun.modes.PortalModes;
+import com.glace.portalgun.modes.SavedMode;
 import com.glace.portalgun.world.PortalPlacement;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -57,49 +61,19 @@ public class ModPayloads {
                 return;
             }
             LAST_SHOT.put(player.getUUID(), now);
-            Vec3 eye = player.getEyePosition();
-            Vec3 look = player.getLookAngle();
-            Vec3 end = eye.add(look.scale(5));
-            BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-            double nearestDist = 5;
-            if (hit.getType() == HitResult.Type.BLOCK) {
-                nearestDist = (hit.getLocation().distanceTo(eye));
-            }
-            PortalEntity nearest = null;
-            for(PortalEntity portal: player.level().getEntitiesOfClass(PortalEntity.class, player.getBoundingBox().inflate(6))) {
-                Optional<Vec3> portalHit = portal.getBoundingBox().clip(eye, end);
-                if(portalHit.isPresent()) {
-                    double portalDistance = portalHit.get().distanceTo(eye);
-                    if(portalDistance < nearestDist) {
-                        nearest = portal;
-                        nearestDist = portalDistance;
-                    }
+
+            if(PortalModes.tryClosePortal(player)) {
+               return;
+            } else {
+                int mode = player.getItemInHand(InteractionHand.MAIN_HAND).getOrDefault(ModDataComponents.GUN_DATA, PortalGunData.DEFAULT).mode();
+                if(mode == 0) {
+                    LinkMode.shoot(player);
+                } else if(mode == 1) {
+                    CoordinateMode.shoot(player);
+                } else {
+                    SavedMode.shoot(player);
                 }
             }
-            if(nearest != null) {
-                nearest.closeEarly();
-                return;
-            }
-            PortalPlacement.Placement placement = PortalPlacement.find(player.level(), player);
-            if(placement == null) {
-                player.sendOverlayMessage(Component.literal("Not enough room to create a portal!").withColor(TextColor.RED));
-                player.level().playSound(null, player.blockPosition() ,SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
-                return;
-            }
-            PortalPlacement.clearPlants(player.level(), PortalPlacement.box(placement.center(), placement.facing(), placement.quarterTurns()));
-            PortalEntity portalEntity = new PortalEntity(ModEntities.PORTAL, player.level());
-            portalEntity.setPos(placement.center());
-            portalEntity.setFacing(placement.facing());
-            portalEntity.setQuarterTurns(placement.quarterTurns());
-            player.level().addFreshEntity(portalEntity);
-
-            PortalEntity linkedPortal = new PortalEntity(ModEntities.PORTAL, player.level());
-            linkedPortal.setPos(placement.center().add(10, 0, 0));
-            linkedPortal.setFacing(placement.facing().getOpposite());
-            linkedPortal.setQuarterTurns(placement.quarterTurns());
-            player.level().addFreshEntity(linkedPortal);
-            portalEntity.link(linkedPortal);
-            linkedPortal.link(portalEntity);
         }));
     }
 

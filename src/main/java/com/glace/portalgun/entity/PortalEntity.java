@@ -1,15 +1,21 @@
 package com.glace.portalgun.entity;
 
+import com.glace.portalgun.sound.ModSounds;
 import com.glace.portalgun.world.PortalPlacement;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
@@ -32,6 +38,7 @@ public class PortalEntity extends Entity {
     private ResourceKey<Level> linkedDimension;
     private Set<UUID> released = new HashSet<>();
     private Map<UUID, Vec3> lastCenter = new HashMap<>();
+    private boolean closingSoundPlayed = false;
 
 
     public PortalEntity(EntityType<?> type, Level level) {
@@ -111,8 +118,14 @@ public class PortalEntity extends Entity {
         super.tick();
 
         if (!level().isClientSide()) {
-
             forgetReleasedWhoLeft();
+            if(tickCount == 1) {
+                level().playSound(null, getX(), getY(), getZ(), ModSounds.PORTAL_OPEN, SoundSource.NEUTRAL, 1f, 1f);
+            }
+            if(tickCount >= getCloseAt() - CLOSE_TICKS && !closingSoundPlayed) {
+                level().playSound(null, getX(), getY(), getZ(), ModSounds.PORTAL_CLOSE, SoundSource.NEUTRAL, 1f, 1f);
+                closingSoundPlayed = true;
+            }
             if (tickCount >= getCloseAt()) {
                 discard();
                 return;
@@ -181,7 +194,7 @@ public class PortalEntity extends Entity {
         }
         Vec3 exitCenter = exit.position();
         double x = exitCenter.x;
-        double y = exitCenter.y;
+        double y;
         double z = exitCenter.z;
         float yaw = entity.getYRot();
         if (out == Direction.UP) {
@@ -199,6 +212,8 @@ public class PortalEntity extends Entity {
             exit.release(moved.getUUID());
             markPassed();
             exit.markPassed();
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
+            exit.level().playSound(null, exit.getX(), exit.getY(), exit.getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
         }
     }
 
@@ -247,5 +262,11 @@ public class PortalEntity extends Entity {
     public void release(UUID uuid) {
         released.add(uuid);
     }
+
+    public void setLifetime(int ticks) {
+        setCloseAt(tickCount + ticks);
+    }
+
+
 }
 

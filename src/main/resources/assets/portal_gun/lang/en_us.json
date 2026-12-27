@@ -1,3 +1,6 @@
 {
-  "item.portal_gun.portal_gun": "Portal Gun"
+  "item.portal_gun.portal_gun": "Portal Gun",
+  "subtitles.portal_gun.portal_open": "A portal opened",
+  "subtitles.portal_gun.portal_pass": "Someone passed through a portal",
+  "subtitles.portal_gun.portal_close": "A portal closed"
 }
