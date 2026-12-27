@@ -192,11 +192,34 @@ public class PortalEntity extends Entity {
         } else {
             out = exit.getFacing().getOpposite();
         }
+        Vec3 spot = exitSpot(entity, exit, out);
+        float yaw = entity.getYRot();
+        ServerLevel targetLevel = (ServerLevel) exit.level();
+        AABB landing = entity.getDimensions(entity.getPose()).makeBoundingBox(spot);
+        if(!targetLevel.noCollision(entity, landing)) {
+            out = out.getOpposite();
+            spot = exitSpot(entity, exit, out);
+            landing = entity.getDimensions(entity.getPose()).makeBoundingBox(spot);
+            if(!targetLevel.noCollision(entity,landing)) {
+                return;
+            }
+        }
+        Entity moved = entity.teleport(new TeleportTransition(targetLevel, spot, entity.getKnownMovement(), yaw, entity.getXRot(), TeleportTransition.DO_NOTHING));
+        if (moved != null) {
+            exit.release(moved.getUUID());
+            markPassed();
+            exit.markPassed();
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
+            exit.level().playSound(null, exit.getX(), exit.getY(), exit.getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
+        }
+    }
+
+    private Vec3 exitSpot(Entity entity, PortalEntity exit, Direction out) {
         Vec3 exitCenter = exit.position();
         double x = exitCenter.x;
         double y;
         double z = exitCenter.z;
-        float yaw = entity.getYRot();
+
         if (out == Direction.UP) {
             y = exitCenter.y + 0.1;
         } else if (out == Direction.DOWN) {
@@ -206,15 +229,7 @@ public class PortalEntity extends Entity {
             z += out.getStepZ() * 0.6;
             y = exitCenter.y - 1.5 + 0.01;
         }
-        ServerLevel targetLevel = (ServerLevel) exit.level();
-        Entity moved = entity.teleport(new TeleportTransition(targetLevel, new Vec3(x, y, z), entity.getKnownMovement(), yaw, entity.getXRot(), TeleportTransition.DO_NOTHING));
-        if (moved != null) {
-            exit.release(moved.getUUID());
-            markPassed();
-            exit.markPassed();
-            level().playSound(null, getX(), getY(), getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
-            exit.level().playSound(null, exit.getX(), exit.getY(), exit.getZ(), ModSounds.PORTAL_PASS, SoundSource.NEUTRAL, 1f, 1f);
-        }
+        return new Vec3(x, y, z);
     }
 
     @Override
